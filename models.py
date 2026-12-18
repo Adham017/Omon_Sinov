@@ -1,4 +1,8 @@
-"""SQLite ma'lumotlar bazasi: savollar, sozlamalar, urinishlar va javoblar."""
+"""Ma'lumotlar bazasi: savollar, sozlamalar, urinishlar va javoblar.
+
+Odatda SQLite fayli ishlatiladi. DATABASE_URL (yoki POSTGRES_URL) berilsa,
+o'sha PostgreSQL bazasi ishlatiladi (masalan, Vercel + Neon). Qolgan kod
+ikkalasi uchun bir xil: Postgres ulanishi sqlite3 interfeysiga moslashtirilgan."""
 from __future__ import annotations
 
 import json
@@ -12,6 +16,7 @@ import grading
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("OMON_DB", os.path.join(BASE_DIR, "omon_sinov.db"))
+DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or ""
 SEED_PATH = os.path.join(BASE_DIR, "seed.json")
 
 DEFAULT_SETTINGS = {
@@ -89,12 +94,112 @@ CREATE TABLE IF NOT EXISTS answers (
 """
 
 
-def connect(path: str | None = None) -> sqlite3.Connection:
+def use_postgres() -> bool:
+    return bool(DATABASE_URL)
+
+
+def _pg_schema() -> str:
+    return (SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+                  .replace(" REAL", " DOUBLE PRECISION"))
+
+
+class _Row(dict):
+    """sqlite3.Row kabi: row["ustun"], row[0] va dict(row) ishlaydi."""
+    __slots__ = ("_values",)
+
+    def __init__(self, columns, values):
+        super().__init__(zip(columns, values))
+        self._values = tuple(values)
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._values[key]
+        return dict.__getitem__(self, key)
+
+
+class _PGCursor:
+    def __init__(self, cur, returning: bool):
+        self._cur = cur
+        self.rowcount = cur.rowcount
+        self.lastrowid = None
+        self._cols = [d.name for d in cur.description] if cur.description else None
+        if returning and self._cols:
+            row = cur.fetchone()
+            self.lastrowid = row[0] if row else None
+            self._cols = None
+
+    def fetchone(self):
+        if not self._cols:
+            return None
+        row = self._cur.fetchone()
+        return _Row(self._cols, row) if row is not None else None
+
+    def fetchall(self):
+        if not self._cols:
+            return []
+        return [_Row(self._cols, r) for r in self._cur.fetchall()]
+
+    def __iter__(self):
+        return iter(self.fetchall())
+
+
+_RETURNING_TABLES = ("INSERT INTO questions", "INSERT INTO attempts")
+
+
+def _pg_sql(sql: str) -> tuple[str, bool]:
+    """SQLite so'rovini PostgreSQL ko'rinishiga o'giradi."""
+    q = sql.strip().replace("?", "%s")
+    if q.startswith("INSERT OR IGNORE INTO"):
+        q = "INSERT INTO" + q[len("INSERT OR IGNORE INTO"):] + " ON CONFLICT DO NOTHING"
+    elif q.startswith("INSERT OR REPLACE INTO settings"):
+        q = ("INSERT INTO settings" + q[len("INSERT OR REPLACE INTO settings"):]
+             + " ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value")
+    returning = q.startswith(_RETURNING_TABLES)
+    if returning:
+        q += " RETURNING id"
+    return q, returning
+
+
+class PGConnection:
+    """psycopg ulanishi, sqlite3.Connection o'rniga ishlatiladi."""
+    is_postgres = True
+
+    def __init__(self, url: str):
+        import psycopg
+        # prepare_threshold=None: Neon/PgBouncer pooler bilan mos ishlash uchun
+        self._conn = psycopg.connect(url, prepare_threshold=None, connect_timeout=15)
+
+    def execute(self, sql: str, args=()):
+        q, returning = _pg_sql(sql)
+        cur = self._conn.cursor()
+        cur.execute(q, tuple(args) if args else None)
+        return _PGCursor(cur, returning)
+
+    def executescript(self, script: str) -> None:
+        self._conn.execute(script)
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def rollback(self) -> None:
+        self._conn.rollback()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+def connect(path: str | None = None):
+    if use_postgres():
+        return PGConnection(DATABASE_URL)
     conn = sqlite3.connect(path or DB_PATH, timeout=15)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 15000")
     return conn
+
+
+def _is_pg(conn) -> bool:
+    return getattr(conn, "is_postgres", False)
 
 
 PROFILE_FIELDS = ("last_name", "first_name", "middle_name", "birth_date",
@@ -112,8 +217,10 @@ QUESTION_COLUMNS = ("id", "section", "type", "text", "code", "options", "correct
                     "expected_output", "accepted_answers", "explanation", "position", "created_at")
 
 
-def _migrate(conn: sqlite3.Connection) -> None:
+def _migrate(conn) -> None:
     """Eski bazani yangi tuzilmaga keltiradi (ma'lumotlar saqlanadi)."""
+    if _is_pg(conn):
+        return  # Postgres bazasi doim yangi tuzilma bilan yaratiladi
     have = {r["name"] for r in conn.execute("PRAGMA table_info(attempts)")}
     for col in PROFILE_FIELDS:
         if col not in have:
@@ -141,7 +248,7 @@ REMOVED_PROG_MC = ("1 bayt necha bitga teng?",
                    "Dasturdagi xatolarni topish va tuzatish jarayoni qanday ataladi?")
 
 
-def _sync_prog_section(conn: sqlite3.Connection) -> None:
+def _sync_prog_section(conn) -> None:
     """Mavjud bazani bir marta yangilaydi: eski oson 'Kod yozish' savollari
     seed.json dagi funksiya yozish savollari bilan almashtiriladi, 2 ta oson
     test savoli olib tashlanadi, Dasturlash yana 10 ta savol bo'ladi."""
@@ -166,10 +273,44 @@ def _sync_prog_section(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
-def init_db(conn: sqlite3.Connection) -> None:
+def init_db(conn) -> None:
+    if _is_pg(conn):
+        _init_postgres(conn)
+        return
     conn.execute("PRAGMA journal_mode = WAL")  # bir vaqtda ko'p o'quvchi uchun
     conn.executescript(SCHEMA)
     _migrate(conn)
+    _init_data(conn)
+
+
+def _init_postgres(conn) -> None:
+    """Postgres: jadvallarni yaratadi va bo'sh bazaga savollarni bir marta yuklaydi.
+    Bir nechta server nusxasi bir vaqtda ishga tushsa ham savollar ikki marta
+    yozilmaydi: yuklash huquqini 'seeded' belgisini birinchi qo'ygan nusxa oladi."""
+    for attempt in range(3):
+        try:
+            conn.executescript(_pg_schema())
+            conn.commit()
+            break
+        except Exception:
+            conn.rollback()
+            if attempt == 2:
+                raise
+            time.sleep(0.5)
+    for key, value in DEFAULT_SETTINGS.items():
+        conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)", (key, str(value)))
+    # Yangi Postgres bazasi seed.json ning joriy ko'rinishidan yuklanadi,
+    # shuning uchun eski SQLite migratsiyasi kerak emas.
+    conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES ('migration_prog_v2', '1')")
+    claimed = conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES ('seeded', '1')").rowcount
+    conn.commit()
+    if claimed and os.path.exists(SEED_PATH) \
+            and conn.execute("SELECT COUNT(*) FROM questions").fetchone()[0] == 0:
+        with open(SEED_PATH, encoding="utf-8") as f:
+            import_questions(conn, json.load(f), replace=False)
+
+
+def _init_data(conn) -> None:
     for key, value in DEFAULT_SETTINGS.items():
         conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)",
                      (key, str(value)))
@@ -179,6 +320,14 @@ def init_db(conn: sqlite3.Connection) -> None:
         with open(SEED_PATH, encoding="utf-8") as f:
             import_questions(conn, json.load(f), replace=False)
     _sync_prog_section(conn)
+
+
+def get_secret(conn, key: str) -> str:
+    """Bazada saqlanadigan tasodifiy maxfiy qiymat (bir marta yaratiladi)."""
+    conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)",
+                 (key, secrets.token_hex(32)))
+    conn.commit()
+    return conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()[0]
 
 
 # ---------------------------------------------------------------- settings

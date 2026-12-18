@@ -21,18 +21,24 @@ import models
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_PATH = os.path.join(BASE_DIR, ".env")
 GRACE_SECONDS = 5  # tarmoq kechikishi uchun vaqt tugagandan keyingi zaxira
+ON_VERCEL = bool(os.environ.get("VERCEL"))  # Vercel serverida ishlayaptimi
 
 
 def _ensure_env() -> None:
-    """Birinchi ishga tushishda .env faylini standart qiymatlar bilan yaratadi."""
-    if not os.path.exists(ENV_PATH):
-        with open(ENV_PATH, "w", encoding="utf-8") as f:
-            f.write("# Omon Sinov sozlamalari\n"
-                    "ADMIN_PASSWORD=omon2026\n"
-                    f"SECRET_KEY={secrets.token_hex(32)}\n"
-                    "HOST=0.0.0.0\n"
-                    "PORT=5000\n")
-    load_dotenv(ENV_PATH)
+    """Birinchi ishga tushishda .env faylini standart qiymatlar bilan yaratadi.
+    Vercel'da fayl yozilmaydi: sozlamalar Vercel muhit o'zgaruvchilaridan olinadi."""
+    if not ON_VERCEL and not os.path.exists(ENV_PATH):
+        try:
+            with open(ENV_PATH, "w", encoding="utf-8") as f:
+                f.write("# Omon Sinov sozlamalari\n"
+                        "ADMIN_PASSWORD=omon2026\n"
+                        f"SECRET_KEY={secrets.token_hex(32)}\n"
+                        "HOST=0.0.0.0\n"
+                        "PORT=5000\n")
+        except OSError:
+            pass
+    if os.path.exists(ENV_PATH):
+        load_dotenv(ENV_PATH)
 
 
 def create_app(db_path: str | None = None) -> Flask:
@@ -40,18 +46,24 @@ def create_app(db_path: str | None = None) -> Flask:
     if db_path:
         models.DB_PATH = db_path
     app = Flask(__name__)
+
+    conn = models.connect()
+    models.init_db(conn)
+    # SECRET_KEY berilmasa, bazada saqlanadigan kalit ishlatiladi: bir nechta
+    # server nusxasi (Vercel) bir xil sessiya kalitiga ega bo'ladi.
+    secret_key = os.environ.get("SECRET_KEY") or models.get_secret(conn, "secret_key")
+    conn.close()
+
     app.config.update(
-        SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
-        ADMIN_PASSWORD=os.environ.get("ADMIN_PASSWORD", "omon2026"),
+        SECRET_KEY=secret_key,
+        # Internetda (Vercel) standart parol ishlatilmaydi: ADMIN_PASSWORD majburiy.
+        ADMIN_PASSWORD=os.environ.get("ADMIN_PASSWORD") or ("" if ON_VERCEL else "omon2026"),
         SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=ON_VERCEL,
         MAX_CONTENT_LENGTH=2 * 1024 * 1024,
         JSON_AS_ASCII=False,
     )
     app.json.ensure_ascii = False
-
-    conn = models.connect()
-    models.init_db(conn)
-    conn.close()
 
     @app.before_request
     def _open_db():

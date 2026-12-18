@@ -60,7 +60,11 @@ def login():
     error = None
     if request.method == "POST":
         given = request.form.get("password", "")
-        if hmac.compare_digest(given.encode(), current_app.config["ADMIN_PASSWORD"].encode()):
+        expected = current_app.config["ADMIN_PASSWORD"]
+        if not expected:
+            error = "Admin paroli sozlanmagan: serverda ADMIN_PASSWORD muhit o'zgaruvchisini o'rnating."
+            return render_template("admin/login.html", error=error)
+        if hmac.compare_digest(given.encode(), expected.encode()):
             session["is_admin"] = True
             target = request.args.get("next") or ""
             if not target.startswith("/admin"):
