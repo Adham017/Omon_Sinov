@@ -18,6 +18,12 @@
     <option value="active">Jarayonda</option>
   </select>
   <a class="btn btn-primary" href="{{ url_for('admin.export_xlsx') }}">Excelga eksport (.xlsx)</a>
+  {% if sheets_enabled %}
+  <form method="post" action="{{ url_for('admin.sheets_sync') }}" style="display:inline">
+    <button class="btn btn-secondary" type="submit"
+            title="Natijalar test yakunlanganda o'zi yuboriladi. Bu tugma hammasini qayta yuboradi.">Google Sheets'ga yuborish</button>
+  </form>
+  {% endif %}
   <a class="btn btn-secondary" href="{{ url_for('admin.results') }}">Yangilash</a>
 </div>
 <div class="table-wrap">

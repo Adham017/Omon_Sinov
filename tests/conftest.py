@@ -25,3 +25,10 @@ def _postgres_test_db(monkeypatch):
     sep = "&" if "?" in _PG_URL else "?"
     monkeypatch.setattr(models, "DATABASE_URL", _PG_URL + sep + "options=-csearch_path%3Domon_test")
     yield
+
+
+@pytest.fixture(autouse=True)
+def _no_real_google_sheets(monkeypatch):
+    """Testlar haqiqiy Google jadvaliga yozmasin (.env da manzil bo'lsa ham)."""
+    monkeypatch.setenv("GSHEET_WEBHOOK_URL", "")
+    monkeypatch.setenv("GSHEET_SECRET", "")

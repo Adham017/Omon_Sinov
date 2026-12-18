@@ -5,7 +5,6 @@ import hmac
 import io
 import json
 import time
-from datetime import datetime
 from functools import wraps
 
 from flask import (Blueprint, Response, current_app, flash, g, jsonify,
@@ -15,29 +14,11 @@ from flask import (Blueprint, Response, current_app, flash, g, jsonify,
 import grading
 import models
 import runner
+import sheets
+from formatting import (FINISH_REASONS, fmt_birth, fmt_duration, fmt_time,
+                        now as tz_now, status as _status)
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
-
-FINISH_REASONS = {"submitted": "O'quvchi yakunladi", "timeout": "Vaqt tugadi"}
-
-
-def fmt_time(ts) -> str:
-    return datetime.fromtimestamp(ts).strftime("%d.%m.%Y %H:%M") if ts else ""
-
-
-def fmt_birth(value: str) -> str:
-    """2005-03-14 -> 14.03.2005"""
-    try:
-        return datetime.strptime(value, "%Y-%m-%d").strftime("%d.%m.%Y")
-    except (TypeError, ValueError):
-        return value or ""
-
-
-def fmt_duration(attempt) -> str:
-    end = attempt["finished_at"] or time.time()
-    secs = int(end - attempt["started_at"])
-    return f"{secs // 60} daq {secs % 60:02d} s"
-
 
 @bp.app_template_filter("dt")
 def _dt_filter(ts):
@@ -83,14 +64,6 @@ def logout():
 
 # ------------------------------------------------------------------ results
 
-def _status(attempt) -> tuple[str, str]:
-    if attempt["status"] == "active":
-        return "Jarayonda", "active"
-    if attempt["total"] is None:
-        return "Hisoblanmoqda", "active"
-    return ("O'tdi", "pass") if attempt["passed"] else ("O'tmadi", "fail")
-
-
 @bp.get("/")
 @login_required
 def results():
@@ -99,7 +72,23 @@ def results():
     for a in models.list_attempts(g.db):
         label, css = _status(a)
         rows.append({"a": a, "status": label, "status_css": css})
-    return render_template("admin/results.html", rows=rows)
+    return render_template("admin/results.html", rows=rows, sheets_enabled=sheets.enabled())
+
+
+@bp.post("/sheets/sync")
+@login_required
+def sheets_sync():
+    """Barcha yakunlangan natijalarni Google Sheets'ga qayta yuboradi."""
+    if not sheets.enabled():
+        flash("Google Sheets ulanmagan: GSHEET_WEBHOOK_URL sozlanmagan.")
+        return redirect(url_for("admin.results"))
+    models.finish_expired(g.db)
+    try:
+        count = sheets.send_rows(models.list_attempts(g.db))
+        flash(f"Google Sheets yangilandi: {count} ta natija yuborildi.")
+    except Exception as exc:
+        flash(f"Google Sheets'ga yuborib bo'lmadi: {exc}")
+    return redirect(url_for("admin.results"))
 
 
 @bp.get("/attempt/<int:attempt_id>")
@@ -128,6 +117,7 @@ def attempt_detail(attempt_id):
 @login_required
 def attempt_delete(attempt_id):
     models.delete_attempt(g.db, attempt_id)
+    sheets.delete_attempt(attempt_id)
     flash("Natija o'chirildi. O'quvchi testni qayta topshirishi mumkin.")
     return redirect(url_for("admin.results"))
 
@@ -176,7 +166,7 @@ def export_xlsx():
     buf = io.BytesIO()
     wb.save(buf)
     buf.seek(0)
-    name = f"omon_sinov_natijalar_{datetime.now():%Y%m%d_%H%M}.xlsx"
+    name = f"omon_sinov_natijalar_{tz_now():%Y%m%d_%H%M}.xlsx"
     return send_file(buf, as_attachment=True, download_name=name,
                      mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
@@ -288,7 +278,7 @@ def questions_export():
     payload = json.dumps(models.export_questions(g.db), ensure_ascii=False, indent=2)
     return Response(payload, mimetype="application/json",
                     headers={"Content-Disposition":
-                             f"attachment; filename=omon_savollar_{datetime.now():%Y%m%d}.json"})
+                             f"attachment; filename=omon_savollar_{tz_now():%Y%m%d}.json"})
 
 
 @bp.post("/questions/import")

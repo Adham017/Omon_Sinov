@@ -17,6 +17,7 @@ from flask import (Flask, g, jsonify, redirect, render_template, request,
 
 import grading
 import models
+import sheets
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_PATH = os.path.join(BASE_DIR, ".env")
@@ -64,6 +65,8 @@ def create_app(db_path: str | None = None) -> Flask:
         JSON_AS_ASCII=False,
     )
     app.json.ensure_ascii = False
+    # Yakunlangan test natijasi Google Sheets'ga yuboriladi (sozlangan bo'lsa).
+    models.on_finish = sheets.send_attempt
 
     @app.before_request
     def _open_db():

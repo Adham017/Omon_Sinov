@@ -568,6 +568,11 @@ def add_tab_switch(conn, attempt_id: int) -> int:
     return conn.execute("SELECT tab_switches FROM attempts WHERE id = ?", (attempt_id,)).fetchone()[0]
 
 
+# Test yakunlanganda chaqiriladigan funksiya (masalan, Google Sheets'ga yuborish).
+# Ilova uni create_app() da o'rnatadi; testlarda None.
+on_finish = None
+
+
 def finish_attempt(conn, attempt, reason: str = "submitted"):
     """Testni yakunlaydi va baholaydi. Faqat bir marta bajariladi."""
     claimed = conn.execute(
@@ -594,7 +599,10 @@ def finish_attempt(conn, attempt, reason: str = "submitted"):
         (s["math"], s["prog"], s["logic"], summary["total"], summary["total_max"],
          1 if summary["total"] >= attempt["pass_score"] else 0, attempt["id"]))
     conn.commit()
-    return get_attempt(conn, attempt_id=attempt["id"])
+    finished = get_attempt(conn, attempt_id=attempt["id"])
+    if on_finish is not None:
+        on_finish(finished)
+    return finished
 
 
 def finish_expired(conn, grace_seconds: float = 5) -> int:
