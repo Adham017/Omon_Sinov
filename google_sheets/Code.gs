@@ -11,6 +11,9 @@
  * GSHEET_SECRET ga xuddi shu qiymatni yozing; shunda SECRET majburiy bo'ladi.
  */
 const SHEET_NAME = 'Natijalar';
+// Skript jadvalning o'ziga biriktirilgan bo'lsa bo'sh qoldiring. Alohida skript
+// bo'lsa, jadval manzilidagi /d/ va /edit orasidagi ID ni yozing.
+const SPREADSHEET_ID = '';
 
 function doPost(e) {
   let data;
@@ -45,9 +48,19 @@ function doGet() {
 }
 
 function getSheet_(headers) {
-  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const book = SPREADSHEET_ID
+    ? SpreadsheetApp.openById(SPREADSHEET_ID)
+    : SpreadsheetApp.getActiveSpreadsheet();
   let sheet = book.getSheetByName(SHEET_NAME);
-  if (!sheet) sheet = book.insertSheet(SHEET_NAME);
+  if (!sheet) {
+    const first = book.getSheets()[0];
+    // Yangi jadvalning bo'sh "Sheet1" varag'i qayta nomlanadi, aks holda yangi varaq
+    if (book.getSheets().length === 1 && first.getLastRow() === 0) {
+      sheet = first.setName(SHEET_NAME);
+    } else {
+      sheet = book.insertSheet(SHEET_NAME);
+    }
+  }
   if (headers && headers.length && sheet.getLastRow() === 0) {
     sheet.appendRow(headers);
     sheet.getRange(1, 1, 1, headers.length)

@@ -22,7 +22,7 @@ from formatting import fmt_birth, fmt_duration, fmt_time, status
 
 log = logging.getLogger(__name__)
 
-TIMEOUT = 10  # soniya
+TIMEOUT = 20  # soniya; Apps Script birinchi chaqiruvda 5–8 s kechikadi
 
 HEADERS = ["ID", "Familiya", "Ism", "Otasining ismi", "Tug'ilgan sana", "Universitet",
            "Viloyat", "Tuman / shahar", "Telefon", "Email", "Boshlangan", "Yakunlangan",
