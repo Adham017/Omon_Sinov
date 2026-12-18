@@ -1,0 +1,21 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Sozlamalar{% endblock %}
+{% block hero_title %}Sozlamalar{% endblock %}
+{% block content %}
+{% set v = form or settings %}
+<section class="card" style="max-width:640px">
+  <h2 class="section-title">Test sozlamalari</h2>
+  {% if errors %}<div class="alert">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  <form method="post" class="form">
+    <div class="form-grid">
+      <label>Test vaqti (daqiqa)<input type="number" name="duration_minutes" min="1" max="600" required value="{{ v.duration_minutes }}"></label>
+      <label>O'tish bali<input type="number" name="pass_score" min="0" required value="{{ v.pass_score }}"></label>
+      <label>Matematikadan savollar soni <span class="field-help">bazada {{ counts.math }} ta</span><input type="number" name="count_math" min="0" max="{{ counts.math }}" required value="{{ v.count_math }}"></label>
+      <label>Dasturlashdan savollar soni <span class="field-help">bazada {{ counts.prog }} ta</span><input type="number" name="count_prog" min="0" max="{{ counts.prog }}" required value="{{ v.count_prog }}"></label>
+      <label>Mantiqiy dasturlashdan savollar soni <span class="field-help">bazada {{ counts.logic }} ta</span><input type="number" name="count_logic" min="0" max="{{ counts.logic }}" required value="{{ v.count_logic }}"></label>
+    </div>
+    <div class="note">O'zgarishlar faqat yangi boshlangan testlarga qo'llanadi. Bazada so'ralgandan ko'p savol bo'lsa, har o'quvchiga tasodifiy tanlanadi.</div>
+    <div><button class="btn btn-primary" type="submit">Saqlash</button></div>
+  </form>
+</section>
+{% endblock %}

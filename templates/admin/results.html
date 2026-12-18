@@ -1,0 +1,62 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Natijalar{% endblock %}
+{% block hero_title %}Natijalar{% endblock %}
+{% block content %}
+{% set finished = rows|selectattr('status_css', 'in', ['pass', 'fail'])|list %}
+<div class="stat-row">
+  <div class="stat"><b>{{ rows|length }}</b><span>Jami urinishlar</span></div>
+  <div class="stat"><b>{{ rows|selectattr('status_css', 'equalto', 'active')|list|length }}</b><span>Jarayonda</span></div>
+  <div class="stat"><b>{{ rows|selectattr('status_css', 'equalto', 'pass')|list|length }}</b><span>O'tdi</span></div>
+  <div class="stat"><b>{{ rows|selectattr('status_css', 'equalto', 'fail')|list|length }}</b><span>O'tmadi</span></div>
+</div>
+<div class="toolbar">
+  <input type="search" id="search" class="grow" placeholder="Ism, telefon, email, universitet yoki hudud bo'yicha qidirish…">
+  <select id="status-filter">
+    <option value="">Barcha holatlar</option>
+    <option value="pass">O'tdi</option>
+    <option value="fail">O'tmadi</option>
+    <option value="active">Jarayonda</option>
+  </select>
+  <a class="btn btn-primary" href="{{ url_for('admin.export_xlsx') }}">Excelga eksport (.xlsx)</a>
+  <a class="btn btn-secondary" href="{{ url_for('admin.results') }}">Yangilash</a>
+</div>
+<div class="table-wrap">
+<table class="table" id="results-table">
+  <thead><tr>
+    <th class="sortable" data-type="num">№</th>
+    <th class="sortable" data-type="text">Ism-familiya</th>
+    <th class="sortable" data-type="text">Telefon</th>
+    <th class="sortable" data-type="text">Universitet</th>
+    <th class="sortable" data-type="text">Hudud</th>
+    <th class="sortable" data-type="num">Sana</th>
+    <th class="sortable num" data-type="num">Matem.</th>
+    <th class="sortable num" data-type="num">Dastur.</th>
+    <th class="sortable num" data-type="num">Mantiq.</th>
+    <th class="sortable num" data-type="num">Jami</th>
+    <th class="sortable" data-type="text">Holat</th>
+    <th class="sortable num" data-type="num" title="Boshqa oynaga o'tishlar soni">Oyna alm.</th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}{% set a = r.a %}
+    <tr data-status="{{ r.status_css }}">
+      <td data-v="{{ loop.revindex }}">{{ loop.revindex }}</td>
+      <td><a href="{{ url_for('admin.attempt_detail', attempt_id=a.id) }}">{{ a.full_name }}</a></td>
+      <td>{{ a.phone }}{% if a.email %}<div class="muted small">{{ a.email }}</div>{% endif %}</td>
+      <td>{{ a.university or '—' }}</td>
+      <td>{{ a.region or '—' }}{% if a.district %}<div class="muted small">{{ a.district }}</div>{% endif %}</td>
+      <td data-v="{{ a.started_at }}">{{ a.started_at|dt }}</td>
+      <td class="num" data-v="{{ a.score_math if a.score_math is not none else -1 }}">{{ a.score_math if a.score_math is not none else '—' }}</td>
+      <td class="num" data-v="{{ a.score_prog if a.score_prog is not none else -1 }}">{{ a.score_prog if a.score_prog is not none else '—' }}</td>
+      <td class="num" data-v="{{ a.score_logic if a.score_logic is not none else -1 }}">{{ a.score_logic if a.score_logic is not none else '—' }}</td>
+      <td class="num" data-v="{{ a.total if a.total is not none else -1 }}"><b>{{ a.total if a.total is not none else '—' }}</b>{% if a.total_max %}<span class="muted"> / {{ a.total_max }}</span>{% endif %}</td>
+      <td><span class="badge {{ r.status_css }}">{{ r.status }}</span></td>
+      <td class="num {{ 'warn-num' if a.tab_switches else '' }}" data-v="{{ a.tab_switches }}">{{ a.tab_switches }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="12" class="center muted">Hozircha natijalar yo'q.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

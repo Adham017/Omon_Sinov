@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block topbar_right %}
+<nav class="admin-nav">
+  <a href="{{ url_for('admin.results') }}" class="{{ 'active' if request.endpoint in ('admin.results', 'admin.attempt_detail') }}">Natijalar</a>
+  <a href="{{ url_for('admin.questions') }}" class="{{ 'active' if request.endpoint in ('admin.questions', 'admin.question_form') }}">Savollar</a>
+  <a href="{{ url_for('admin.settings_page') }}" class="{{ 'active' if request.endpoint == 'admin.settings_page' }}">Sozlamalar</a>
+  <form method="post" action="{{ url_for('admin.logout') }}"><button class="btn btn-secondary btn-sm" type="submit">Chiqish</button></form>
+</nav>
+{% endblock %}
+{% block hero_sub %}Admin paneli · {{ total_questions }} savol · O'tish bali: {{ settings.pass_score }} · Vaqt: {{ settings.duration_minutes }} daqiqa{% endblock %}

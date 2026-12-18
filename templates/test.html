@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo with context %}
+{% block title %}Test{% endblock %}
+{% block body_class %}test-body{% endblock %}
+{% block topbar %}{% endblock %}
+{% block header %}
+<header class="test-header">
+  <div class="test-header-inner">
+    <div class="brand brand-light">{{ logo(38) }}<span class="test-title">Omon Sinov</span></div>
+    <div class="timer" id="timer" title="Qolgan vaqt">--:--</div>
+    <div class="student" id="student">{{ attempt.full_name }}</div>
+  </div>
+</header>
+{% endblock %}
+{% block main_class %}test-layout{% endblock %}
+{% block content %}
+<aside class="palette card" id="palette" aria-label="Savollar paneli">
+  <div class="palette-groups" id="palette-groups"></div>
+  <div class="legend">
+    <span><i class="dot dot-answered"></i>Javob berilgan</span>
+    <span><i class="dot dot-flagged"></i>Keyinroq qarayman</span>
+    <span><i class="dot dot-current"></i>Joriy savol</span>
+  </div>
+  <button class="btn btn-primary btn-block" id="finish-btn" type="button">Testni yakunlash</button>
+</aside>
+
+<section class="question-area">
+  <div class="card question-card" id="question-card">
+    <div class="loading">Yuklanmoqda…</div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" id="prev-btn" type="button">← Oldingi</button>
+    <label class="flag-toggle"><input type="checkbox" id="flag-box"> Keyinroq qarayman</label>
+    <span class="save-status" id="save-status" aria-live="polite"></span>
+    <button class="btn btn-primary" id="next-btn" type="button">Keyingi →</button>
+  </div>
+</section>
+
+<div class="modal" id="confirm-modal" hidden>
+  <div class="modal-box card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h2 class="section-title" id="confirm-title">Testni yakunlaysizmi?</h2>
+    <p id="confirm-text"></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="confirm-cancel" type="button">Testga qaytish</button>
+      <button class="btn btn-primary" id="confirm-ok" type="button">Ha, yakunlash</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+{% endblock %}
+{% block scripts %}
+<script>window.OMON = { finishUrl: "{{ url_for('api_finish') }}", attemptId: {{ attempt.id }} };</script>
+<script src="{{ url_for('static', filename='js/test.js') }}"></script>
+{% endblock %}

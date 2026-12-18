@@ -1,0 +1,57 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import code_block %}
+{% block title %}Savollar{% endblock %}
+{% block hero_title %}Savollar{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <a class="btn btn-primary" href="{{ url_for('admin.question_form', section='math', type='multiple_choice') }}">+ Yangi savol</a>
+  <a class="btn btn-secondary" href="{{ url_for('admin.questions_export') }}">JSON eksport</a>
+  <form method="post" action="{{ url_for('admin.questions_import') }}" enctype="multipart/form-data" class="toolbar" style="margin:0"
+        onsubmit="return this.mode.value !== 'replace' || confirm('Barcha mavjud savollar o\'chirilib, fayldagilar bilan almashtiriladi. Davom etasizmi?')">
+    <input type="file" name="file" accept=".json,application/json" required>
+    <select name="mode">
+      <option value="append">Qo'shish</option>
+      <option value="replace">Hammasini almashtirish</option>
+    </select>
+    <button class="btn btn-secondary" type="submit">JSON import</button>
+  </form>
+</div>
+{% for sec, items in grouped.items() %}
+<section class="card" id="sec-{{ sec }}" style="margin-bottom:20px">
+  <h2 class="section-title">{{ SECTION_NAMES[sec] }} <span class="count">{{ items|length }} savol bazada · testga {{ settings['count_' ~ sec] }} ta olinadi</span></h2>
+  <div class="toolbar">
+    {% if sec == 'prog' %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.question_form', section=sec, type='multiple_choice') }}">+ Test</a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.question_form', section=sec, type='fill_code') }}">+ Tushib qolgan kod</a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.question_form', section=sec, type='output') }}">+ Natijani top</a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.question_form', section=sec, type='write_code') }}">+ Kod yozish</a>
+    {% else %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.question_form', section=sec, type='multiple_choice') }}">+ Test savoli</a>
+    {% endif %}
+  </div>
+  {% for q in items %}
+  <div class="q-row">
+    <div class="q-row-main">
+      <div><b class="q-num" style="font-size:16px">{{ loop.index }}.</b> {{ q.text }} <span class="badge type">{{ TYPE_NAMES[q.type] }}</span></div>
+      {% if q.code %}{{ code_block(q.code) }}{% endif %}
+      {% if q.type == 'multiple_choice' %}
+        <div class="muted" style="font-size:14px">{% for o in q.options %}<span class="{{ 'correct-opt' if 'ABCD'[loop.index0] == q.correct }}">{{ 'ABCD'[loop.index0] }}) {{ o }}</span>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+      {% else %}
+        <div class="muted" style="font-size:14px">Kutilgan natija: <code>{{ q.expected_output }}</code>{% if q.type == 'fill_code' %} · Javob(lar): <code>{{ q.accepted_answers|join(', ') }}</code>{% endif %}</div>
+        {% if q.type == 'write_code' and q.solution %}<div class="muted small" style="margin-top:6px">Namuna yechim:</div>{{ code_block(q.solution) }}{% endif %}
+        {% if q.type == 'write_code' and q.checker %}<div class="muted small" style="margin-top:6px">Yashirin tekshiruv:</div>{{ code_block(q.checker) }}{% endif %}
+      {% endif %}
+    </div>
+    <div class="q-row-actions">
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.question_form', qid=q.id) }}">Tahrirlash</a>
+      <form method="post" action="{{ url_for('admin.question_delete', qid=q.id) }}" onsubmit="return confirm('Savolni o\'chirasizmi?')">
+        <button class="btn btn-danger btn-sm" type="submit">O'chirish</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p class="muted">Bu bo'limda savol yo'q.</p>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

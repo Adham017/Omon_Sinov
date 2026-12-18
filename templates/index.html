@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Kirish{% endblock %}
+{% block hero_title %}Treningga qabul testi{% endblock %}
+{% block content %}
+<div class="login-grid">
+  <section class="card">
+    <h2 class="section-title">Testni boshlash</h2>
+    {% if errors %}
+      <div class="alert">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('start') }}" class="form" autocomplete="off">
+      {% set f = form or {} %}
+      <div class="form-grid form-grid-3">
+        <label>Familiya
+          <input type="text" name="last_name" required minlength="2" maxlength="50"
+                 value="{{ f.last_name }}" placeholder="Masalan: Aliyev" autofocus>
+        </label>
+        <label>Ism
+          <input type="text" name="first_name" required minlength="2" maxlength="50"
+                 value="{{ f.first_name }}" placeholder="Masalan: Vali">
+        </label>
+        <label>Otasining ismi
+          <input type="text" name="middle_name" required minlength="2" maxlength="50"
+                 value="{{ f.middle_name }}" placeholder="Masalan: Salimovich">
+        </label>
+      </div>
+      <div class="form-grid">
+        <label>Tug'ilgan sana (kun, oy, yil)
+          <input type="date" name="birth_date" required value="{{ f.birth_date }}"
+                 min="1940-01-01" max="{{ today }}">
+        </label>
+        <label>Qaysi universitetda o'qiysiz
+          <input type="text" name="university" required minlength="2" maxlength="150"
+                 value="{{ f.university }}" placeholder="Masalan: TATU, 2-kurs">
+        </label>
+        <label>Viloyat
+          <select name="region" required>
+            <option value="">— tanlang —</option>
+            {% for r in REGIONS %}<option value="{{ r }}" {{ 'selected' if f.region == r }}>{{ r }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Tuman / shahar
+          <input type="text" name="district" required minlength="2" maxlength="100"
+                 value="{{ f.district }}" placeholder="Masalan: Chilonzor tumani">
+        </label>
+        <label>Telefon raqami
+          <input type="tel" name="phone" required maxlength="20" inputmode="tel"
+                 value="{{ f.phone }}" placeholder="+998 90 123 45 67">
+        </label>
+        <label>Email
+          <input type="email" name="email" required maxlength="120" inputmode="email"
+                 value="{{ f.email }}" placeholder="ism@gmail.com">
+        </label>
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit">Testni boshlash</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Ko'rsatma</h2>
+    <div class="note">
+      <ul>
+        <li>Test {{ total_questions }} ta savoldan iborat: Matematika ({{ settings.count_math }}), Dasturlash — Python ({{ settings.count_prog }}), Mantiqiy dasturlash ({{ settings.count_logic }}).</li>
+        <li>Vaqt — {{ settings.duration_minutes }} daqiqa. Vaqt tugasa, test avtomatik topshiriladi.</li>
+        <li>Har to'g'ri javob — 1 ball.</li>
+        <li>Barcha maydonlarni to'liq va to'g'ri to'ldiring — natijalar bo'yicha siz bilan shu telefon va email orqali bog'lanamiz.</li>
+        <li>Javoblaringiz avtomatik saqlanadi. Kompyuter o'chib qolsa, shu telefon raqami bilan qayta kirib davom etasiz.</li>
+        <li>Boshqa oyna yoki dasturga o'tish qayd etiladi — test davomida faqat shu sahifada ishlang.</li>
+        <li>Javobni bilmasangiz, savolni "Keyinroq qarayman" deb belgilab, keyin qaytishingiz mumkin.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+{% endblock %}

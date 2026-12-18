@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Natija{% endblock %}
+{% block hero_title %}Test natijasi{% endblock %}
+{% block hero_sub %}{{ attempt.full_name }} · {{ attempt.phone }}{% endblock %}
+{% block head %}{% if attempt.total is none %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block content %}
+<section class="card result-card">
+  {% if attempt.total is none %}
+    <p class="loading">Natija hisoblanmoqda, biroz kuting…</p>
+  {% else %}
+    <p class="muted result-label">To'g'ri javoblar</p>
+    <div class="result-total"><b>{{ attempt.total }}</b> / {{ attempt.total_max }}</div>
+
+    <table class="table result-table">
+      <thead><tr><th>Bo'lim</th><th>To'g'ri javoblar</th></tr></thead>
+      <tbody>
+        <tr><td>Matematika</td><td>{{ attempt.score_math }} / {{ maxima.math }}</td></tr>
+        <tr><td>Dasturlash (Python)</td><td>{{ attempt.score_prog }} / {{ maxima.prog }}</td></tr>
+        <tr><td>Mantiqiy dasturlash</td><td>{{ attempt.score_logic }} / {{ maxima.logic }}</td></tr>
+      </tbody>
+    </table>
+    <div class="note">Testda qatnashganingiz uchun rahmat! Natijalar bo'yicha maktab siz bilan bog'lanadi.</div>
+  {% endif %}
+  <form method="post" action="{{ url_for('logout') }}" class="center">
+    <button class="btn btn-secondary" type="submit">Chiqish</button>
+  </form>
+</section>
+{% endblock %}

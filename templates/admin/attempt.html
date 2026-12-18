@@ -1,0 +1,81 @@
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import code_block %}
+{% block title %}{{ a.full_name }}{% endblock %}
+{% block hero_title %}{{ a.full_name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.results') }}">← Natijalar</a></p>
+<div class="stat-row">
+  <div class="stat"><b>{{ a.total if a.total is not none else '—' }}{% if a.total_max %} / {{ a.total_max }}{% endif %}</b><span>Jami ball</span></div>
+  <div class="stat"><b>{{ a.score_math if a.score_math is not none else '—' }}</b><span>Matematika</span></div>
+  <div class="stat"><b>{{ a.score_prog if a.score_prog is not none else '—' }}</b><span>Dasturlash</span></div>
+  <div class="stat"><b>{{ a.score_logic if a.score_logic is not none else '—' }}</b><span>Mantiqiy dasturlash</span></div>
+  <div class="stat"><b><span class="badge {{ status_css }}">{{ status }}</span></b><span>Holat (o'tish bali {{ a.pass_score }})</span></div>
+  <div class="stat"><b class="{{ 'warn-num' if a.tab_switches else '' }}">{{ a.tab_switches }}</b><span>Oyna almashtirishlar</span></div>
+</div>
+<dl class="detail-grid profile-grid card">
+  <dt>Familiya, ism, otasining ismi</dt><dd><b>{{ a.full_name }}</b></dd>
+  <dt>Tug'ilgan sana</dt><dd>{{ birth or '—' }}</dd>
+  <dt>Universitet</dt><dd>{{ a.university or '—' }}</dd>
+  <dt>Qayerdan</dt><dd>{{ a.region or '—' }}{% if a.district %}, {{ a.district }}{% endif %}</dd>
+  <dt>Telefon</dt><dd>{{ a.phone }}</dd>
+  <dt>Email</dt><dd>{% if a.email %}<a href="mailto:{{ a.email }}">{{ a.email }}</a>{% else %}—{% endif %}</dd>
+</dl>
+<div class="note">
+  Boshlangan: {{ a.started_at|dt }} · Tugagan: {{ a.finished_at|dt or '—' }}
+  · Sarflangan vaqt: {{ duration }}{% if reason %} · {{ reason }}{% endif %}
+</div>
+<div class="toolbar">
+  {% if a.status == 'active' %}
+  <form method="post" action="{{ url_for('admin.attempt_force_finish', attempt_id=a.id) }}" onsubmit="return confirm('Testni hozir yakunlab, baholaysizmi?')">
+    <button class="btn btn-secondary" type="submit">Testni majburan yakunlash</button>
+  </form>
+  {% endif %}
+  <form method="post" action="{{ url_for('admin.attempt_delete', attempt_id=a.id) }}" onsubmit="return confirm('Bu natijani o\'chirasizmi? O\'quvchi testni qaytadan topshira oladi.')">
+    <button class="btn btn-danger" type="submit">Natijani o'chirish</button>
+  </form>
+</div>
+
+{% for it in items %}{% set q = it.q %}
+<div class="detail-q {{ 'ok' if it.is_correct else ('bad' if a.status == 'finished' else '') }}">
+  <div class="q-head"><span class="q-num">{{ it.n }}.</span>
+    <div class="q-text">{{ q.text }}</div></div>
+  <div><span class="badge type">{{ SECTION_NAMES[q.section] }}</span> <span class="badge type">{{ TYPE_NAMES[q.type] }}</span>
+    {% if it.flagged %}<span class="badge active">Keyinroq qarayman</span>{% endif %}</div>
+  {% if q.code and q.type != 'write_code' %}<div style="margin-top:10px">{{ code_block(q.code) }}</div>{% endif %}
+
+  {% if q.type == 'multiple_choice' %}
+    <ul class="opt-list">
+    {% for letter in letters %}
+      <li class="{{ 'correct' if letter == q.correct else ('chosen-wrong' if letter == it.given else '') }}">
+        {{ letter }}) {{ q.options[loop.index0] }}{% if letter == it.given %} ← o'quvchi tanlovi{% endif %}{% if letter == q.correct %} ✔{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+    <dl class="detail-grid">
+      <dt>O'quvchi javobi</dt><dd>{{ it.given or '— (javob berilmagan)' }}</dd>
+      <dt>To'g'ri javob</dt><dd><b>{{ q.correct }}</b></dd>
+    </dl>
+  {% else %}
+    <dl class="detail-grid">
+      <dt>O'quvchi javobi</dt><dd>{% if it.given and q.type == 'write_code' %}{{ code_block(it.given) }}{% elif it.given %}<pre>{{ it.given }}</pre>{% else %}— (javob berilmagan){% endif %}</dd>
+      {% if q.type == 'write_code' and q.solution %}
+      <dt>Namuna yechim</dt><dd>{{ code_block(q.solution) }}</dd>
+      {% if q.checker %}<dt>Yashirin tekshiruv</dt><dd>{{ code_block(q.checker) }}</dd>{% endif %}
+      {% endif %}
+      {% if q.type == 'fill_code' %}
+      <dt>To'g'ri javob(lar)</dt><dd><pre>{{ q.accepted_answers|join('   |   ') }}</pre></dd>
+      {% endif %}
+      <dt>Kutilgan natija</dt><dd><pre>{{ q.expected_output }}</pre></dd>
+      {% if q.type in ('fill_code', 'write_code') and it.run_output is not none %}
+      <dt>Kod ishga tushirildi</dt><dd><pre>{{ it.run_output }}</pre></dd>
+      {% endif %}
+    </dl>
+  {% endif %}
+  <div><b>Natija:</b>
+    {% if a.status != 'finished' %}<span class="muted">test hali yakunlanmagan</span>
+    {% elif it.is_correct %}<span class="badge pass">To'g'ri (+1)</span>
+    {% else %}<span class="badge fail">Noto'g'ri</span>{% endif %}</div>
+  {% if q.explanation %}<div class="explain">Izoh: {{ q.explanation }}</div>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

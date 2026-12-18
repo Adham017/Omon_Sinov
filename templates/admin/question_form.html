@@ -1,0 +1,81 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{{ 'Savolni tahrirlash' if qid else 'Yangi savol' }}{% endblock %}
+{% block hero_title %}{{ 'Savolni tahrirlash' if qid else 'Yangi savol' }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.questions') }}">← Savollar</a></p>
+<section class="card">
+  {% if errors %}<div class="alert">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  <form method="post" class="form" id="question-form" novalidate>
+    <div class="form-grid">
+      <label>Bo'lim
+        <select name="section" id="f-section">
+          {% for s in sections %}<option value="{{ s }}" {{ 'selected' if q.section == s }}>{{ SECTION_NAMES[s] }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Savol turi
+        <select name="type" id="f-type">
+          {% for t in types %}<option value="{{ t }}" {{ 'selected' if q.type == t }}>{{ TYPE_NAMES[t] }}</option>{% endfor %}
+        </select>
+        <span class="field-help">Tushib qolgan kod, Natijani top va Kod yozish turlari faqat Dasturlash bo'limida.</span>
+      </label>
+
+      <label class="full">Savol matni
+        <textarea name="text" rows="3" required>{{ q.text }}</textarea>
+      </label>
+
+      <label class="full">Kod <span class="field-help" id="code-help">ixtiyoriy (test savollarida); Python sintaksisida ko'rsatiladi</span>
+        <textarea name="code" id="f-code" class="code-input" spellcheck="false">{{ q.code }}</textarea>
+      </label>
+
+      <div class="full type-only" data-types="multiple_choice">
+        <div class="opt-inputs">
+          <b style="color:var(--green-2);font-size:14px">Variantlar va to'g'ri javob</b>
+          {% for l in letters %}
+          <div class="opt-input-row">
+            <input type="radio" name="correct" value="{{ l }}" id="c-{{ l }}" {{ 'checked' if q.correct == l }} title="To'g'ri javob">
+            <label for="c-{{ l }}" class="opt-letter" style="color:var(--green-2);font-weight:bold">{{ l }})</label>
+            <input type="text" name="option_{{ l }}" value="{{ q.options[loop.index0] if q.options|length > loop.index0 else '' }}" placeholder="{{ l }} variant">
+          </div>
+          {% endfor %}
+          <span class="field-help">Doira belgisi — to'g'ri javob. O'quvchiga variantlar aralash tartibda ko'rsatiladi.</span>
+        </div>
+      </div>
+
+      <label class="full type-only" data-types="write_code">Namuna yechim <span class="field-help">o'quvchiga ko'rsatilmaydi; "Tekshirish" shu kodni ishga tushiradi</span>
+        <textarea name="solution" id="f-solution" class="code-input" style="min-height:100px" spellcheck="false">{{ q.solution }}</textarea>
+      </label>
+
+      <label class="full type-only" data-types="write_code">Yashirin tekshiruvchi kod <span class="field-help">ixtiyoriy; o'quvchi kodidan keyin qo'shiladi (masalan, funksiyani turli qiymatlar bilan chaqiradigan print'lar). To'ldirilsa, kutilgan natija o'quvchiga ko'rsatilmaydi.</span>
+        <textarea name="checker" id="f-checker" class="code-input" style="min-height:90px" spellcheck="false">{{ q.checker }}</textarea>
+      </label>
+
+      <label class="full type-only" data-types="fill_code,output,write_code">Kutilgan natija (expected_output)
+        <textarea name="expected_output" id="f-expected" class="code-input" style="min-height:70px" spellcheck="false">{{ q.expected_output }}</textarea>
+      </label>
+
+      <label class="full type-only" data-types="fill_code">Qabul qilinadigan javoblar <span class="field-help">har qatorda bitta; bo'sh joylar e'tiborga olinmaydi</span>
+        <textarea name="accepted_answers" id="f-accepted" class="code-input" style="min-height:60px" spellcheck="false">{{ q.accepted_answers|join('\n') }}</textarea>
+      </label>
+
+      <label class="full">Izoh (admin natijalarida ko'rinadi)
+        <textarea name="explanation" rows="2">{{ q.explanation }}</textarea>
+      </label>
+    </div>
+
+    <div class="type-only" data-types="fill_code,output,write_code">
+      <button class="btn btn-secondary" type="button" id="check-btn">Tekshirish</button>
+      <span class="field-help">Kodni (to'g'ri javob bilan) ishga tushirib, natijani kutilgan natija bilan solishtiradi.</span>
+      <div class="check-result" id="check-result"></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" type="submit">Saqlash</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin.questions') }}">Bekor qilish</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>window.OMON_ADMIN = { checkUrl: "{{ url_for('admin.api_check') }}" };</script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

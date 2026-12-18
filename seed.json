@@ -1,0 +1,367 @@
+[
+  {
+    "section": "math",
+    "type": "multiple_choice",
+    "text": "Hisoblang: 15 + 3 · 4 − 6 : 2",
+    "options": [
+      "33",
+      "24",
+      "21",
+      "30"
+    ],
+    "correct": "B",
+    "explanation": "Avval ko'paytirish va bo'lish: 3 · 4 = 12, 6 : 2 = 3; 15 + 12 − 3 = 24."
+  },
+  {
+    "section": "math",
+    "type": "multiple_choice",
+    "text": "Tenglamani yeching: 3x − 7 = 11",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "8"
+    ],
+    "correct": "C",
+    "explanation": "3x = 11 + 7 = 18 → x = 18 : 3 = 6."
+  },
+  {
+    "section": "math",
+    "type": "multiple_choice",
+    "text": "240 ning 15% i nechaga teng?",
+    "options": [
+      "24",
+      "30",
+      "16",
+      "36"
+    ],
+    "correct": "D",
+    "explanation": "240 · 15 / 100 = 36."
+  },
+  {
+    "section": "math",
+    "type": "multiple_choice",
+    "text": "f(x) = x² + 3x funksiyaning hosilasini toping.",
+    "options": [
+      "2x + 3",
+      "x² + 3",
+      "2x",
+      "x + 3"
+    ],
+    "correct": "A",
+    "explanation": "(x²)′ = 2x, (3x)′ = 3; f′(x) = 2x + 3."
+  },
+  {
+    "section": "math",
+    "type": "multiple_choice",
+    "text": "Limitni hisoblang: lim (x → 2) (x² + 1)",
+    "options": [
+      "4",
+      "3",
+      "5",
+      "∞"
+    ],
+    "correct": "C",
+    "explanation": "Funksiya uzluksiz, x = 2 ni qo'yamiz: 2² + 1 = 5."
+  },
+  {
+    "section": "math",
+    "type": "multiple_choice",
+    "text": "Aniq integralni hisoblang: ∫₀² 2x dx",
+    "options": [
+      "2",
+      "4",
+      "8",
+      "6"
+    ],
+    "correct": "B",
+    "explanation": "Boshlang'ich funksiya x²; 2² − 0² = 4."
+  },
+  {
+    "section": "math",
+    "type": "multiple_choice",
+    "text": "Kvadrat tenglamani yeching: x² − 5x + 6 = 0",
+    "options": [
+      "2 va 3",
+      "−2 va −3",
+      "1 va 6",
+      "−1 va 6"
+    ],
+    "correct": "A",
+    "explanation": "(x − 2)(x − 3) = 0 → x = 2 yoki x = 3."
+  },
+  {
+    "section": "math",
+    "type": "multiple_choice",
+    "text": "Arifmetik progressiya berilgan: 2, 5, 8, 11, ... Uning 6-hadi nechaga teng?",
+    "options": [
+      "14",
+      "15",
+      "20",
+      "17"
+    ],
+    "correct": "D",
+    "explanation": "a₁ = 2, d = 3; a₆ = a₁ + 5d = 2 + 15 = 17."
+  },
+  {
+    "section": "math",
+    "type": "multiple_choice",
+    "text": "Hisoblang: log₂ 8",
+    "options": [
+      "3",
+      "4",
+      "2",
+      "16"
+    ],
+    "correct": "A",
+    "explanation": "2³ = 8, demak log₂ 8 = 3."
+  },
+  {
+    "section": "math",
+    "type": "multiple_choice",
+    "text": "Qutida 3 ta qizil va 2 ta ko'k shar bor. Tasodifan bitta shar olinadi. Uning qizil bo'lish ehtimoli qancha?",
+    "options": [
+      "2/5",
+      "3/5",
+      "1/2",
+      "1/3"
+    ],
+    "correct": "B",
+    "explanation": "Qizil sharlar soni / jami sharlar = 3/5."
+  },
+  {
+    "type": "multiple_choice",
+    "text": "Quyidagilardan qaysi biri dasturlash tili EMAS?",
+    "options": [
+      "Python",
+      "Java",
+      "C++",
+      "HTML"
+    ],
+    "correct": "D",
+    "explanation": "HTML — sahifa tuzilishini belgilash (markup) tili; unda shart va sikllar yo'q.",
+    "section": "prog"
+  },
+  {
+    "type": "multiple_choice",
+    "text": "\"Oxirgi kirgan – birinchi chiqadi\" (LIFO) tamoyili bo'yicha ishlaydigan tuzilma qaysi?",
+    "options": [
+      "Navbat (queue)",
+      "Massiv",
+      "Lug'at",
+      "Stek (stack)"
+    ],
+    "correct": "D",
+    "explanation": "Stek — ustma-ust qo'yilgan likopchalar kabi: oxirgi qo'yilgani birinchi olinadi. Navbat esa FIFO.",
+    "section": "prog"
+  },
+  {
+    "type": "fill_code",
+    "text": "Ro'yxatdagi sonlar yig'indisini hisoblash uchun bo'sh joyga nima yozish kerak?",
+    "code": "sonlar = [4, 8, 15]\njami = 0\nfor s in sonlar:\n    jami ____ s\nprint(jami)",
+    "expected_output": "27",
+    "accepted_answers": [
+      "+="
+    ],
+    "explanation": "jami += s har qadamda jamiga s ni qo'shadi: 4 + 8 + 15 = 27.",
+    "section": "prog"
+  },
+  {
+    "type": "fill_code",
+    "text": "Funksiya sonning kvadratini qaytarishi uchun bo'sh joyga nima yozish kerak?",
+    "code": "def kvadrat(x):\n    ____ x * x\nprint(kvadrat(5))",
+    "expected_output": "25",
+    "accepted_answers": [
+      "return"
+    ],
+    "explanation": "return funksiya natijasini qaytaradi: kvadrat(5) = 5 * 5 = 25.",
+    "section": "prog"
+  },
+  {
+    "type": "fill_code",
+    "text": "1 dan 5 gacha sonlarni chiqarish uchun bo'sh joyga nima yozish kerak?",
+    "code": "for i in ____(1, 6):\n    print(i, end=\" \")",
+    "expected_output": "1 2 3 4 5",
+    "accepted_answers": [
+      "range"
+    ],
+    "explanation": "range(1, 6) 1, 2, 3, 4, 5 sonlarini beradi (6 kirmaydi).",
+    "section": "prog"
+  },
+  {
+    "type": "output",
+    "text": "Quyidagi kod nimani chiqaradi?",
+    "code": "s = \"Python\"\nprint(s[0] + s[-1])",
+    "expected_output": "Pn",
+    "explanation": "s[0] — birinchi belgi \"P\", s[-1] — oxirgi belgi \"n\"; ularni qo'shsak \"Pn\".",
+    "section": "prog"
+  },
+  {
+    "type": "output",
+    "text": "Quyidagi kod nimani chiqaradi?",
+    "code": "x = [1, 2, 3]\nx.append(4)\nprint(len(x))",
+    "expected_output": "4",
+    "explanation": "append ro'yxat oxiriga 4 ni qo'shadi; ro'yxatda 4 ta element bo'ladi.",
+    "section": "prog"
+  },
+  {
+    "type": "output",
+    "text": "Quyidagi kod nimani chiqaradi?",
+    "code": "ball = 75\nif ball >= 86:\n    print(\"A'lo\")\nelif ball >= 71:\n    print(\"Yaxshi\")\nelse:\n    print(\"Qoniqarli\")",
+    "expected_output": "Yaxshi",
+    "explanation": "75 >= 86 yolg'on, 75 >= 71 rost — \"Yaxshi\" chiqadi, qolgan shartlar tekshirilmaydi.",
+    "section": "prog"
+  },
+  {
+    "section": "prog",
+    "type": "write_code",
+    "text": "juft_yigindi(n) funksiyasini yozing: u 1 dan n gacha (n ham kiradi) bo'lgan juft sonlar yig'indisini qaytarsin.\nMasalan: juft_yigindi(10) → 30 (2 + 4 + 6 + 8 + 10), juft_yigindi(7) → 12.\nFunksiya bir nechta yashirin qiymat bilan tekshiriladi.",
+    "code": "def juft_yigindi(n):\n    # kodni shu yerga yozing\n    pass",
+    "solution": "def juft_yigindi(n):\n    jami = 0\n    for i in range(2, n + 1, 2):\n        jami += i\n    return jami",
+    "checker": "print(juft_yigindi(10))\nprint(juft_yigindi(7))\nprint(juft_yigindi(1))\nprint(juft_yigindi(100))",
+    "expected_output": "30\n12\n0\n2550",
+    "explanation": "Sikl 2 dan n gacha 2 qadam bilan yuradi va juft sonlarni qo'shadi: range(2, n + 1, 2). n = 1 bo'lsa, juft son yo'q — 0."
+  },
+  {
+    "section": "prog",
+    "type": "write_code",
+    "text": "unlilar_soni(soz) funksiyasini yozing: u so'zdagi unli harflar (a, e, i, o, u) sonini qaytarsin. Katta va kichik harflar ham hisoblanadi.\nMasalan: unlilar_soni(\"dastur\") → 2, unlilar_soni(\"Omon School\") → 4.\nFunksiya bir nechta yashirin qiymat bilan tekshiriladi.",
+    "code": "def unlilar_soni(soz):\n    # kodni shu yerga yozing\n    pass",
+    "solution": "def unlilar_soni(soz):\n    sanoq = 0\n    for harf in soz.lower():\n        if harf in \"aeiou\":\n            sanoq += 1\n    return sanoq",
+    "checker": "print(unlilar_soni(\"dastur\"))\nprint(unlilar_soni(\"Omon School\"))\nprint(unlilar_soni(\"xyz\"))\nprint(unlilar_soni(\"AUDIO\"))",
+    "expected_output": "2\n4\n0\n4",
+    "explanation": "So'zni lower() bilan kichik harfga o'tkazib, har bir harf \"aeiou\" ichida bo'lsa sanoqni 1 ga oshiramiz."
+  },
+  {
+    "section": "logic",
+    "type": "multiple_choice",
+    "text": "Ketma-ketlikdagi tushib qolgan sonni toping: 1, 4, 9, 16, ?, 36",
+    "options": [
+      "25",
+      "20",
+      "24",
+      "30"
+    ],
+    "correct": "A",
+    "explanation": "Bu sonlarning kvadratlari: 5² = 25."
+  },
+  {
+    "section": "logic",
+    "type": "multiple_choice",
+    "text": "Ikkilik sanoq sistemasidagi 1011 soni o'nlik sistemada nechaga teng?",
+    "options": [
+      "13",
+      "9",
+      "11",
+      "1011"
+    ],
+    "correct": "C",
+    "explanation": "1·8 + 0·4 + 1·2 + 1·1 = 11."
+  },
+  {
+    "section": "logic",
+    "type": "multiple_choice",
+    "text": "x = 7 bo'lsa, quyidagi ifodalardan qaysi biri True qiymatga ega?",
+    "options": [
+      "(x > 5) and (x % 2 == 0)",
+      "(x < 5) or (x == 7)",
+      "not (x > 3)",
+      "(x > 10) or (x < 0)"
+    ],
+    "correct": "B",
+    "explanation": "x == 7 rost; or uchun bitta rost shart yetarli."
+  },
+  {
+    "section": "logic",
+    "type": "multiple_choice",
+    "text": "Choy damlash algoritmi qadamlari aralash berilgan: (1) choynakka qaynoq suv quyish, (2) suvni qaynatish, (3) 5 daqiqa kutish, (4) choynakka quruq choy solish. To'g'ri tartib qaysi?",
+    "options": [
+      "4, 1, 2, 3",
+      "2, 1, 4, 3",
+      "1, 2, 4, 3",
+      "2, 4, 1, 3"
+    ],
+    "correct": "D",
+    "explanation": "Suv qaynaydi → choy solinadi → suv quyiladi → dam yeydi."
+  },
+  {
+    "section": "logic",
+    "type": "multiple_choice",
+    "text": "Ketma-ketlikning keyingi hadini toping: 2, 3, 5, 9, 17, ?",
+    "options": [
+      "25",
+      "31",
+      "33",
+      "34"
+    ],
+    "correct": "C",
+    "explanation": "Ayirmalar 1, 2, 4, 8 — keyingisi 16: 17 + 16 = 33."
+  },
+  {
+    "section": "logic",
+    "type": "multiple_choice",
+    "text": "Uzunligi 20 metr bo'lgan yo'lak bo'ylab har 4 metrda bittadan ustun o'rnatiladi (yo'lakning ikkala chetida ham ustun bor). Jami nechta ustun kerak?",
+    "options": [
+      "6",
+      "5",
+      "4",
+      "7"
+    ],
+    "correct": "A",
+    "explanation": "Oraliqlar 20 : 4 = 5 ta, ustunlar 5 + 1 = 6."
+  },
+  {
+    "section": "logic",
+    "type": "multiple_choice",
+    "text": "Ali Validan baland. Sardor Alidan past, lekin Validan baland. Jasur hammadan baland. Bo'yi bo'yicha balanddan ikkinchi o'rinda kim turadi?",
+    "options": [
+      "Sardor",
+      "Ali",
+      "Vali",
+      "Jasur"
+    ],
+    "correct": "B",
+    "explanation": "Tartib: Jasur > Ali > Sardor > Vali."
+  },
+  {
+    "section": "logic",
+    "type": "multiple_choice",
+    "text": "Algoritm bajarilgandan keyin hisob nechaga teng bo'ladi? (// — butun bo'lish)",
+    "code": "n = 20\nhisob = 0\nwhile n > 1:\n    n = n // 2\n    hisob = hisob + 1",
+    "options": [
+      "5",
+      "10",
+      "3",
+      "4"
+    ],
+    "correct": "D",
+    "explanation": "n: 20 → 10 → 5 → 2 → 1, sikl 4 marta aylanadi."
+  },
+  {
+    "section": "logic",
+    "type": "multiple_choice",
+    "text": "n = 4827 bo'lsa, algoritm oxirida natija nechaga teng bo'ladi? (% — qoldiq, // — butun bo'lish)",
+    "code": "natija = 0\nwhile n > 0:\n    natija = natija + n % 10\n    n = n // 10",
+    "options": [
+      "21",
+      "7284",
+      "20",
+      "28"
+    ],
+    "correct": "A",
+    "explanation": "Algoritm raqamlar yig'indisini hisoblaydi: 4 + 8 + 2 + 7 = 21."
+  },
+  {
+    "section": "logic",
+    "type": "multiple_choice",
+    "text": "[5, 1, 4, 2] ro'yxatiga pufakcha saralash (bubble sort) ning BIRINCHI o'tishi qo'llandi: qo'shni elementlar chapdan o'ngga solishtiriladi va kattasi o'ngga o'tkaziladi. Natija qanday?",
+    "options": [
+      "[1, 2, 4, 5]",
+      "[1, 4, 2, 5]",
+      "[1, 5, 4, 2]",
+      "[5, 4, 2, 1]"
+    ],
+    "correct": "B",
+    "explanation": "(5,1)→1,5,4,2; (5,4)→1,4,5,2; (5,2)→1,4,2,5."
+  }
+]
