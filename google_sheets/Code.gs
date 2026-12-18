@@ -79,9 +79,17 @@ function rowIndexById_(sheet) {
   return index;
 }
 
+// Google "+998..." kabi matnni songa aylantirib "+" ni tashlab yuboradi;
+// boshidagi apostrof qiymatni matn sifatida saqlaydi (jadvalda ko'rinmaydi).
+function asText_(row) {
+  return row.map(function (v) {
+    return (typeof v === 'string' && /^[+=-]/.test(v)) ? "'" + v : v;
+  });
+}
+
 function upsert_(sheet, rows) {
   const index = rowIndexById_(sheet);
-  rows.forEach(function (row) {
+  rows.map(asText_).forEach(function (row) {
     const at = index[String(row[0])];
     if (at) {
       sheet.getRange(at, 1, 1, row.length).setValues([row]);
