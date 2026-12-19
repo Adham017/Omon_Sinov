@@ -15,6 +15,8 @@
   var submitBtn = form.querySelector(".wizard-submit");
   var phone = form.querySelector("input[name=phone]");
   var current = 0;
+  // app.py dagi PHONE_CODES bilan bir xil bo'lishi kerak.
+  var PHONE_CODES = ["20", "33", "50", "55", "77", "88", "90", "91", "93", "94", "95", "97", "98", "99"];
 
   function inputOf(step) { return step.querySelector("input, select"); }
 
@@ -32,11 +34,23 @@
   phone.addEventListener("input", formatPhone);
   formatPhone();
 
+  function phoneProblem(d) {
+    if (d.length !== 9) return "Telefon raqamini to'liq kiriting: +998 dan keyin 9 ta raqam.";
+    var code = d.slice(0, 2), rest = d.slice(2);
+    if (PHONE_CODES.indexOf(code) === -1) {
+      return "\"" + code + "\" — bunday operator kodi yo'q. Raqamning boshini tekshiring (masalan, 90, 91, 93, 94, 97, 99, 33, 88).";
+    }
+    if (/^(\d)\1+$/.test(rest)) {
+      return "Telefon raqami haqiqiyga o'xshamaydi. O'z raqamingizni kiriting.";
+    }
+    return "";
+  }
+
   function problem(step) {
     var input = inputOf(step);
     var value = input.value.trim();
     if (input === phone) {
-      return phoneDigits().length === 9 ? "" : "Telefon raqamini to'liq kiriting: +998 dan keyin 9 ta raqam.";
+      return phoneProblem(phoneDigits());
     }
     if (!value) return "Bu maydonni to'ldiring.";
     if (input.type === "date") {

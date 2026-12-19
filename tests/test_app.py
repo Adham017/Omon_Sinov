@@ -111,3 +111,18 @@ def test_phone_prefix_added(client):
     conn = models.connect()
     assert conn.execute("SELECT phone FROM attempts").fetchone()["phone"] == "+998907776655"
     conn.close()
+
+
+@pytest.mark.parametrize("phone, ok", [
+    ("90 123 45 67", True), ("+998 91 555 44 33", True), ("33 765 43 21", True),
+    ("88 204 11 09", True), ("998 99 301 22 18", True),
+    ("12 345 67 89", False),   # bunday operator kodi yo'q
+    ("71 234 56 78", False),   # shahar raqami, mobil emas
+    ("90 000 00 00", False),   # bir xil raqamlar
+    ("90 123 45 6", False),    # 8 ta raqam
+    ("90 1234567", True),
+    ("90 123 45 678", False),  # 10 ta raqam
+])
+def test_phone_validation(client, phone, ok):
+    r = client.post("/start", data=_form(phone))
+    assert (r.status_code == 302) == ok, r.get_data(as_text=True)[:300]

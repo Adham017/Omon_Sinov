@@ -123,6 +123,27 @@ def require_active_attempt(view):
     return wrapper
 
 
+# O'zbekiston mobil operatorlari kodlari (+998 dan keyingi 2 raqam):
+# Beeline 90, 91, 20 · Ucell 93, 94, 50 · Mobiuz 88, 97 · Uzmobile 77, 95, 99
+# · Perfectum 98 · Humans 33 · 55. Yangi kod chiqsa, shu ro'yxatga va
+# static/js/start.js dagi PHONE_CODES ga qo'shing.
+PHONE_CODES = ("20", "33", "50", "55", "77", "88", "90", "91", "93", "94", "95", "97", "98", "99")
+
+
+def phone_problem(phone: str) -> str:
+    """+998XXXXXXXXX raqamini tekshiradi. To'g'ri bo'lsa bo'sh satr, aks holda xato matni."""
+    if not (len(phone) == 13 and phone.startswith("+998") and phone[1:].isdigit()):
+        return ("Telefon raqamini to'liq kiriting: +998 dan keyin 9 ta raqam "
+                "(masalan, 90 123 45 67).")
+    code, rest = phone[4:6], phone[6:]
+    if code not in PHONE_CODES:
+        return (f"\"{code}\" — bunday operator kodi yo'q. Raqamning boshini tekshiring "
+                "(masalan, 90, 91, 93, 94, 97, 99, 33, 88).")
+    if len(set(rest)) == 1:
+        return "Telefon raqami haqiqiyga o'xshamaydi. O'z raqamingizni kiriting."
+    return ""
+
+
 def uz_phone(raw: str) -> str:
     """Formadagi raqamni +998XXXXXXXXX ko'rinishiga keltiradi.
 
@@ -209,9 +230,9 @@ def register_student_routes(app: Flask) -> None:
         full_name = " ".join(p for p in (profile["last_name"], profile["first_name"],
                                          profile["middle_name"]) if p)
         phone = uz_phone(request.form.get("phone"))
-        if not (len(phone) == 13 and phone.startswith("+998")):
-            errors.append("Telefon raqamini to'g'ri kiriting: +998 dan keyin 9 ta raqam "
-                          "(masalan, 90 123 45 67).")
+        phone_error = phone_problem(phone)
+        if phone_error:
+            errors.append(phone_error)
         if not models.list_questions(g.db):
             errors.append("Bazada savollar yo'q. Administratorga murojaat qiling.")
         if errors:
