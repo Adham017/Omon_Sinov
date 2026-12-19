@@ -25,7 +25,7 @@ log = logging.getLogger(__name__)
 TIMEOUT = 20  # soniya; Apps Script birinchi chaqiruvda 5–8 s kechikadi
 
 HEADERS = ["ID", "Familiya", "Ism", "Otasining ismi", "Tug'ilgan sana", "Universitet",
-           "Viloyat", "Tuman / shahar", "Telefon", "Email", "Boshlangan", "Yakunlangan",
+           "Tuman / shahar", "Telefon", "Boshlangan", "Yakunlangan",
            "Matematika", "Dasturlash", "Mantiqiy dasturlash", "Jami", "Maks.", "Holat",
            "Oyna almashtirish", "Sarflangan vaqt"]
 
@@ -43,8 +43,8 @@ def enabled() -> bool:
 def attempt_row(a) -> list:
     label, _ = status(a)
     return [a["id"], a["last_name"] or a["full_name"], a["first_name"], a["middle_name"],
-            fmt_birth(a["birth_date"]), a["university"], a["region"], a["district"],
-            a["phone"], a["email"], fmt_time(a["started_at"]), fmt_time(a["finished_at"]),
+            fmt_birth(a["birth_date"]), a["university"], a["district"],
+            a["phone"], fmt_time(a["started_at"]), fmt_time(a["finished_at"]),
             a["score_math"], a["score_prog"], a["score_logic"], a["total"], a["total_max"],
             label, a["tab_switches"], fmt_duration(a)]
 
