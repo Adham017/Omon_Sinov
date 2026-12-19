@@ -310,3 +310,21 @@ input[type=date], input[type=email] { font: inherit; color: var(--text); padding
 .detail-grid .code-view .code-gutter { background: #e8f1eb; }
 .detail-grid .code-view .code-body { background: transparent; }
 .result-label { margin: 0 0 4px; font-size: 16px; }
+
+/* ---------- Kirish formasi: ketma-ket savollar ---------- */
+.wizard .wizard-step label { font-size: 18px; gap: 10px; }
+.wizard .wizard-step input { font-size: 18px; padding: 14px 16px; }
+.wizard-progress { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+.wizard-progress[hidden] { display: none; }
+.wizard-bar { flex: 1; height: 6px; background: #e6ece8; border-radius: 3px; overflow: hidden; }
+.wizard-bar-fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.wizard-nav { display: flex; gap: 12px; }
+.wizard-nav .btn-lg { flex: 1; }
+.wizard-nav .wizard-back { flex: 0 0 auto; }
+.wizard-nav [hidden], .wizard-error[hidden] { display: none; }
+.wizard-error { margin: 0; }
+.phone-field { display: flex; align-items: stretch; }
+.phone-prefix { display: flex; align-items: center; padding: 0 12px; border: 1px solid #c5d3c9; border-right: 0;
+  border-radius: var(--radius) 0 0 var(--radius); background: var(--bg-soft); color: var(--text); font-weight: bold; }
+.phone-field input { flex: 1; min-width: 0; border-radius: 0 var(--radius) var(--radius) 0; }
+.wizard .phone-prefix { font-size: 18px; }

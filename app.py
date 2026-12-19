@@ -5,7 +5,6 @@ Ishga tushirish:  python app.py
 from __future__ import annotations
 
 import os
-import re
 import secrets
 import time
 from datetime import date
@@ -125,7 +124,15 @@ def require_active_attempt(view):
     return wrapper
 
 
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
+def uz_phone(raw: str) -> str:
+    """Formadagi raqamni +998XXXXXXXXX ko'rinishiga keltiradi.
+
+    Formada +998 oldindan yozilgan, o'quvchi faqat 9 ta raqamni kiritadi.
+    """
+    digits = "".join(ch for ch in (raw or "") if ch.isdigit())
+    if len(digits) == 9:
+        digits = "998" + digits
+    return "+" + digits if digits else ""
 
 
 def validate_profile(form) -> tuple[dict, list[str]]:
@@ -139,9 +146,7 @@ def validate_profile(form) -> tuple[dict, list[str]]:
         "middle_name": clean("middle_name", 50),
         "birth_date": clean("birth_date", 10),
         "university": clean("university", 150),
-        "region": clean("region", 60),
         "district": clean("district", 100),
-        "email": clean("email", 120).lower(),
     }
     errors = []
     for key, label in (("last_name", "Familiya"), ("first_name", "Ism"),
@@ -157,12 +162,8 @@ def validate_profile(form) -> tuple[dict, list[str]]:
         errors.append("Tug'ilgan sanani (kun, oy, yil) kiriting.")
     if len(p["university"]) < 2:
         errors.append("Qaysi universitetda o'qishingizni kiriting.")
-    if p["region"] not in models.REGIONS:
-        errors.append("Viloyatni tanlang.")
     if len(p["district"]) < 2:
         errors.append("Tuman yoki shaharni kiriting.")
-    if not EMAIL_RE.match(p["email"]):
-        errors.append("Email manzilini to'g'ri kiriting (masalan, ism@gmail.com).")
     return p, errors
 
 
@@ -208,9 +209,10 @@ def register_student_routes(app: Flask) -> None:
         profile, errors = validate_profile(request.form)
         full_name = " ".join(p for p in (profile["last_name"], profile["first_name"],
                                          profile["middle_name"]) if p)
-        phone = models.normalize_phone(request.form.get("phone"))
-        if not (9 <= len(phone.lstrip("+")) <= 13):
-            errors.append("Telefon raqamini to'g'ri kiriting (masalan, +998 90 123 45 67).")
+        phone = uz_phone(request.form.get("phone"))
+        if not (len(phone) == 13 and phone.startswith("+998")):
+            errors.append("Telefon raqamini to'g'ri kiriting: +998 dan keyin 9 ta raqam "
+                          "(masalan, 90 123 45 67).")
         if not models.list_questions(g.db):
             errors.append("Bazada savollar yo'q. Administratorga murojaat qiling.")
         if errors:

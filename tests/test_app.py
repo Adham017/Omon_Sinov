@@ -13,11 +13,10 @@ def client(tmp_path, monkeypatch):
     return application.test_client()
 
 
-def _form(phone, **extra):
+def _form(phone=None, **extra):
     data = {"last_name": "Aliyev", "first_name": "Vali", "middle_name": "Salimovich",
             "birth_date": "2005-03-14", "university": "TATU, 2-kurs",
-            "region": "Toshkent shahri", "district": "Chilonzor tumani",
-            "phone": phone, "email": "vali@example.com"}
+            "district": "Chilonzor tumani", "phone": phone}
     data.update(extra)
     return data
 
@@ -51,8 +50,8 @@ def test_full_flow(client):
     conn = models.connect()
     attempt = conn.execute("SELECT * FROM attempts").fetchone()
     assert attempt["full_name"] == "Aliyev Vali Salimovich"
-    assert attempt["university"] == "TATU, 2-kurs" and attempt["email"] == "vali@example.com"
-    assert attempt["birth_date"] == "2005-03-14" and attempt["region"] == "Toshkent shahri"
+    assert attempt["university"] == "TATU, 2-kurs" and attempt["district"] == "Chilonzor tumani"
+    assert attempt["birth_date"] == "2005-03-14" and attempt["phone"] == "+998901112233"
     full = {q["id"]: q for q in models.attempt_questions(attempt)}
     conn.close()
 
@@ -96,11 +95,19 @@ def test_admin_requires_login(client):
     ("birth_date", "", "Tug'ilgan sana"),
     ("birth_date", "2024-01-01", "Tug'ilgan sana"),
     ("university", "", "universitet"),
-    ("region", "Mars", "Viloyat"),
     ("district", "", "Tuman"),
-    ("email", "notogri-email", "Email"),
+    ("phone", "90 123", "Telefon"),
 ])
 def test_start_requires_full_profile(client, field, value, message):
-    r = client.post("/start", data=_form("+998 90 555 44 33", **{field: value}))
+    r = client.post("/start", data=_form(**{"phone": "+998 90 555 44 33", field: value}))
     assert r.status_code == 400
     assert message in r.get_data(as_text=True).replace("&#39;", "'")
+
+
+def test_phone_prefix_added(client):
+    import models
+    r = client.post("/start", data=_form("90 777 66 55"))
+    assert r.status_code == 302
+    conn = models.connect()
+    assert conn.execute("SELECT phone FROM attempts").fetchone()["phone"] == "+998907776655"
+    conn.close()

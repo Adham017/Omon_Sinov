@@ -7,8 +7,7 @@ import sheets
 def _form(phone):
     return {"last_name": "Karimov", "first_name": "Anvar", "middle_name": "Olimovich",
             "birth_date": "2004-07-09", "university": "Al-Xorazmiy, 2-kurs",
-            "region": "Xorazm viloyati", "district": "Urganch shahri",
-            "phone": phone, "email": "anvar@example.com"}
+            "district": "Urganch shahri", "phone": phone}
 
 
 @pytest.fixture()
@@ -63,8 +62,8 @@ def test_finish_sends_one_row(app, sent, configured):
     row = dict(zip(sheets.HEADERS, payload["rows"][0]))
     assert row["Familiya"] == "Karimov" and row["Ism"] == "Anvar"
     assert row["Otasining ismi"] == "Olimovich" and row["Tug'ilgan sana"] == "09.07.2004"
-    assert row["Universitet"] == "Al-Xorazmiy, 2-kurs" and row["Viloyat"] == "Xorazm viloyati"
-    assert row["Telefon"] == "+998905550002" and row["Email"] == "anvar@example.com"
+    assert row["Universitet"] == "Al-Xorazmiy, 2-kurs" and row["Tuman / shahar"] == "Urganch shahri"
+    assert row["Telefon"] == "+998905550002"
     assert row["Jami"] == 0 and row["Maks."] == 30 and row["Holat"] == "O'tmadi"
     assert row["Yakunlangan"]
     # qayta yakunlash so'rovi ikkinchi qator yubormaydi
