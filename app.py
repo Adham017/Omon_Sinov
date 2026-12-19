@@ -87,7 +87,6 @@ def create_app(db_path: str | None = None) -> Flask:
             "TYPE_NAMES": grading.TYPE_NAMES,
             "settings": settings,
             "total_questions": total,
-            "REGIONS": models.REGIONS,
         }
 
     register_student_routes(app)

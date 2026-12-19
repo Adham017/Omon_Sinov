@@ -205,14 +205,6 @@ def _is_pg(conn) -> bool:
 PROFILE_FIELDS = ("last_name", "first_name", "middle_name", "birth_date",
                   "university", "region", "district", "email")
 
-REGIONS = (
-    "Toshkent shahri", "Toshkent viloyati", "Andijon viloyati", "Buxoro viloyati",
-    "Farg'ona viloyati", "Jizzax viloyati", "Xorazm viloyati", "Namangan viloyati",
-    "Navoiy viloyati", "Qashqadaryo viloyati", "Samarqand viloyati", "Sirdaryo viloyati",
-    "Surxondaryo viloyati", "Qoraqalpog'iston Respublikasi", "Boshqa (xorij)",
-)
-
-
 QUESTION_COLUMNS = ("id", "section", "type", "text", "code", "options", "correct",
                     "expected_output", "accepted_answers", "explanation", "position", "created_at")
 

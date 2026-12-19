@@ -144,7 +144,7 @@ def export_xlsx():
     ws = wb.active
     ws.title = "Natijalar"
     headers = ["№", "Familiya", "Ism", "Otasining ismi", "Tug'ilgan sana", "Universitet",
-               "Viloyat", "Tuman / shahar", "Telefon", "Email", "Sana", "Matematika", "Dasturlash",
+               "Tuman / shahar", "Telefon", "Sana", "Matematika", "Dasturlash",
                "Mantiqiy dasturlash", "Jami", "Maks.", "Holat", "Oyna almashtirish", "Sarflangan vaqt"]
     ws.append(headers)
     head_fill = PatternFill("solid", fgColor="017C43")
@@ -155,11 +155,11 @@ def export_xlsx():
     for i, a in enumerate(models.list_attempts(g.db), 1):
         label, _ = _status(a)
         ws.append([i, a["last_name"] or a["full_name"], a["first_name"], a["middle_name"],
-                   fmt_birth(a["birth_date"]), a["university"], a["region"], a["district"],
-                   a["phone"], a["email"], fmt_time(a["started_at"]),
+                   fmt_birth(a["birth_date"]), a["university"], a["district"],
+                   a["phone"], fmt_time(a["started_at"]),
                    a["score_math"], a["score_prog"], a["score_logic"], a["total"], a["total_max"],
                    label, a["tab_switches"], fmt_duration(a)])
-    widths = [5, 18, 14, 18, 13, 28, 20, 20, 16, 26, 17, 12, 12, 12, 8, 8, 12, 12, 15]
+    widths = [5, 18, 14, 18, 13, 28, 20, 16, 17, 12, 12, 12, 8, 8, 12, 12, 15]
     for idx, w in enumerate(widths, 1):
         ws.column_dimensions[get_column_letter(idx)].width = w
     ws.freeze_panes = "A2"

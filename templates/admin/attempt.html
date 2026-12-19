@@ -16,9 +16,8 @@
   <dt>Familiya, ism, otasining ismi</dt><dd><b>{{ a.full_name }}</b></dd>
   <dt>Tug'ilgan sana</dt><dd>{{ birth or '—' }}</dd>
   <dt>Universitet</dt><dd>{{ a.university or '—' }}</dd>
-  <dt>Qayerdan</dt><dd>{{ a.region or '—' }}{% if a.district %}, {{ a.district }}{% endif %}</dd>
+  <dt>Tuman / shahar</dt><dd>{{ a.district or '—' }}</dd>
   <dt>Telefon</dt><dd>{{ a.phone }}</dd>
-  <dt>Email</dt><dd>{% if a.email %}<a href="mailto:{{ a.email }}">{{ a.email }}</a>{% else %}—{% endif %}</dd>
 </dl>
 <div class="note">
   Boshlangan: {{ a.started_at|dt }} · Tugagan: {{ a.finished_at|dt or '—' }}
